@@ -1,0 +1,14 @@
+{
+  "name": "단아 비서실",
+  "short_name": "비서실",
+  "description": "클로드·GPT·피클이 함께 있는 단아 님 전용 웹 비서실",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf3e4",
+  "theme_color": "#f7ecd9",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "apple-touch-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
