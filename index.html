@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7ecd9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="단아 비서실">
+<meta name="description" content="단아 님 전용 비서실 — 클로드·GPT·피클이 함께 있는 나만의 작업 공간">
+<title>👑 단아 비서실</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%91%91%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="crest" aria-hidden="true">👑</span>
+      <div class="brand-text">
+        <h1>단아 비서실</h1>
+        <p class="owner">단아 님 전용</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="badge" id="statusBadge" title="연결 상태">연결 대기</button>
+      <button type="button" class="icon-btn" id="btnSettings" aria-label="설정 열기">⚙️</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="비서실 메뉴">
+    <button type="button" class="tab is-active" role="tab" data-tab="meeting" aria-selected="true">
+      <span class="tab-icon">💬</span><span class="tab-label">회의실</span>
+    </button>
+    <button type="button" class="tab" role="tab" data-tab="tasks" aria-selected="false">
+      <span class="tab-icon">📋</span><span class="tab-label">작업실</span>
+    </button>
+    <button type="button" class="tab" role="tab" data-tab="status" aria-selected="false">
+      <span class="tab-icon">📊</span><span class="tab-label">비서현황</span>
+    </button>
+    <button type="button" class="tab" role="tab" data-tab="memos" aria-selected="false">
+      <span class="tab-icon">📝</span><span class="tab-label">메모</span>
+    </button>
+  </nav>
+
+  <main class="stage">
+
+    <!-- ══════════ 회의실 ══════════ -->
+    <section class="panel is-active" id="panel-meeting" role="tabpanel" aria-label="회의실">
+      <div class="channels" id="channelBar">
+        <button type="button" class="channel is-active" data-channel="grand">🏛️ 대회의실</button>
+        <button type="button" class="channel" data-channel="command">🎯 지휘실</button>
+        <button type="button" class="channel" data-channel="lounge">☕ 라운지</button>
+      </div>
+
+      <div class="channel-head">
+        <div class="channel-head-main">
+          <p class="channel-title" id="channelTitle">🏛️ 대회의실</p>
+          <p class="channel-sub" id="channelSub">모두 함께 듣는 방</p>
+        </div>
+        <button type="button" class="mini-btn" id="btnClearChannel" title="이 방의 대화 지우기">대화 지우기</button>
+      </div>
+
+      <div class="banner" id="keyBanner" hidden>
+        <span class="banner-emoji">🔑</span>
+        <div class="banner-text">
+          <strong>아직 API 키가 없어요</strong>
+          <span>⚙️ 설정에서 클로드 키를 넣으면 바로 대화할 수 있어요.</span>
+        </div>
+        <button type="button" class="banner-btn" id="btnBannerSettings">설정</button>
+      </div>
+
+      <div class="chat-scroll" id="chatScroll">
+        <div class="chat" id="chatList" aria-live="polite" aria-relevant="additions"></div>
+      </div>
+
+      <div class="composer" id="composer">
+        <div class="mention-row" id="mentionChips">
+          <span class="mention-label">발신</span>
+          <span class="chip chip-me">👑 단아</span>
+          <span class="chip-sep" aria-hidden="true"></span>
+          <button type="button" class="chip chip-mention" data-mention="all">@전체</button>
+          <button type="button" class="chip chip-mention" data-mention="claude">🌸 @클로드</button>
+          <button type="button" class="chip chip-mention" data-mention="gpt">💠 @GPT</button>
+          <button type="button" class="chip chip-mention" data-mention="pickle">🥒 @피클</button>
+        </div>
+        <div class="input-row">
+          <textarea id="chatInput" class="chat-input" rows="1" placeholder="비서들에게 말 걸기…" autocomplete="off" enterkeyhint="send" aria-label="메시지 입력"></textarea>
+          <button type="button" class="send-btn" id="btnSend" aria-label="보내기">전송</button>
+        </div>
+        <p class="composer-hint" id="composerHint">멘션 없이 보내면 연결된 비서가 함께 답해요 · Enter 전송 / Shift+Enter 줄바꿈</p>
+      </div>
+    </section>
+
+    <!-- ══════════ 작업실 ══════════ -->
+    <section class="panel" id="panel-tasks" role="tabpanel" aria-label="작업실" hidden>
+      <div class="panel-head">
+        <div>
+          <p class="panel-title">📋 작업실</p>
+          <p class="panel-sub" id="taskSummary">할 일을 적어 두면 여기서 바로 체크할 수 있어요</p>
+        </div>
+        <button type="button" class="mini-btn" id="btnCopyTasks" title="피클에게 넘길 작업 메모 복사">📋 복사</button>
+      </div>
+
+      <div class="scroll-area">
+        <form class="card form-card" id="taskForm">
+          <input type="text" class="field" id="taskInput" placeholder="새 작업 (예: 도량 예약 취소표 다시 확인)" autocomplete="off" aria-label="새 작업">
+          <textarea class="field field-note" id="taskNote" rows="1" placeholder="메모 (선택) — 피클에게 함께 전달돼요" aria-label="작업 메모"></textarea>
+          <div class="form-foot">
+            <button type="submit" class="primary-btn" id="btnAddTask">+ 작업 추가</button>
+          </div>
+        </form>
+
+        <div class="filter-row" id="taskFilters">
+          <button type="button" class="filter is-active" data-filter="todo">하는 중 <span id="countTodo">0</span></button>
+          <button type="button" class="filter" data-filter="done">끝난 일 <span id="countDone">0</span></button>
+          <button type="button" class="filter" data-filter="all">전체 <span id="countAll">0</span></button>
+        </div>
+
+        <div class="list" id="taskList"></div>
+        <p class="empty" id="taskEmpty" hidden>아직 작업이 없어요. 위에 한 줄 적어 보세요 🌱</p>
+      </div>
+    </section>
+
+    <!-- ══════════ 비서현황 ══════════ -->
+    <section class="panel" id="panel-status" role="tabpanel" aria-label="비서현황" hidden>
+      <div class="panel-head">
+        <div>
+          <p class="panel-title">📊 비서현황</p>
+          <p class="panel-sub" id="statusSub">오늘 누가 몇 번 불렸는지 볼 수 있어요</p>
+        </div>
+        <button type="button" class="mini-btn" id="btnStatusSettings">⚙️ 설정</button>
+      </div>
+      <div class="scroll-area">
+        <div class="list" id="statusCards"></div>
+
+        <div class="card usage-card">
+          <p class="usage-title">오늘의 호출</p>
+          <div class="usage-grid" id="usageGrid"></div>
+          <p class="usage-foot" id="usageFoot">집계 날짜 —</p>
+        </div>
+
+        <div class="card tip-card">
+          <p class="tip-title">🥒 피클은 이렇게 일해요</p>
+          <p class="tip-body">
+            피클은 이 웹페이지 밖, <strong>단아 님 폰의 피클 앱</strong>에서 움직이는 메인 비서예요.
+            작업실의 <strong>📋 복사</strong> 버튼을 누르면 지금 작업 목록이 텍스트로 복사되고,
+            그걸 피클 앱 채팅에 붙여넣으면 피클이 이어서 처리해요.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 메모 ══════════ -->
+    <section class="panel" id="panel-memos" role="tabpanel" aria-label="메모" hidden>
+      <div class="panel-head">
+        <div>
+          <p class="panel-title">📝 메모</p>
+          <p class="panel-sub" id="memoSub">생각나는 대로 적어 두세요</p>
+        </div>
+        <button type="button" class="mini-btn" id="btnMemoFocus">+ 새 메모</button>
+      </div>
+      <div class="scroll-area">
+        <form class="card form-card" id="memoForm">
+          <textarea class="field" id="memoInput" rows="3" placeholder="메모를 적어 주세요… (저장은 이 브라우저에만)" aria-label="새 메모"></textarea>
+          <div class="form-foot">
+            <button type="submit" class="primary-btn" id="btnAddMemo">메모 저장</button>
+          </div>
+        </form>
+
+        <div class="search-row">
+          <input type="search" class="field search-field" id="memoSearch" placeholder="🔍 메모 찾기" autocomplete="off" aria-label="메모 검색">
+        </div>
+
+        <div class="list" id="memoList"></div>
+        <p class="empty" id="memoEmpty" hidden>메모가 비어 있어요. 첫 메모를 남겨 보세요 🍯</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ══════════ 설정 모달 ══════════ -->
+<div class="modal-backdrop" id="settingsModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-head">
+      <h2 id="settingsTitle">⚙️ 설정</h2>
+      <button type="button" class="icon-btn" id="btnCloseSettings" aria-label="설정 닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-note">
+        API 키는 <strong>이 브라우저(localStorage)에만</strong> 저장돼요. 페이지 코드에는 들어가지 않으니,
+        다른 사람이 이 주소를 열어도 단아 님 키는 보이지 않아요.
+      </p>
+
+      <fieldset class="key-group">
+        <legend>🌸 클로드 <span class="legend-sub">Anthropic · 전략기획</span></legend>
+        <label class="field-label" for="setClaudeKey">API 키</label>
+        <div class="field-row">
+          <input type="password" class="field" id="setClaudeKey" placeholder="sk-ant-api03-…" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button type="button" class="ghost-btn" id="btnToggleClaudeKey" aria-label="키 보기">보기</button>
+        </div>
+        <label class="field-label" for="setClaudeModel">모델</label>
+        <input type="text" class="field" id="setClaudeModel" list="claudeModels" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="claude-sonnet-4-6">
+        <datalist id="claudeModels">
+          <option value="claude-sonnet-4-6"></option>
+          <option value="claude-sonnet-5-5"></option>
+          <option value="claude-haiku-4-5"></option>
+          <option value="claude-haiku-5-5"></option>
+          <option value="claude-opus-5-5"></option>
+          <option value="claude-sonnet-4-5"></option>
+          <option value="claude-sonnet-4-20250514"></option>
+        </datalist>
+        <div class="test-row">
+          <button type="button" class="ghost-btn" id="btnTestClaude">연결 테스트</button>
+          <span class="test-result" id="testClaudeResult"></span>
+        </div>
+      </fieldset>
+
+      <fieldset class="key-group">
+        <legend>💠 GPT <span class="legend-sub">OpenAI · 아이디어·실무</span></legend>
+        <label class="field-label" for="setOpenaiKey">API 키</label>
+        <div class="field-row">
+          <input type="password" class="field" id="setOpenaiKey" placeholder="sk-proj-…" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button type="button" class="ghost-btn" id="btnToggleOpenaiKey" aria-label="키 보기">보기</button>
+        </div>
+        <label class="field-label" for="setOpenaiModel">모델</label>
+        <input type="text" class="field" id="setOpenaiModel" list="openaiModels" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gpt-4o-mini">
+        <datalist id="openaiModels">
+          <option value="gpt-4o-mini"></option>
+          <option value="gpt-4o"></option>
+          <option value="gpt-4.1-mini"></option>
+          <option value="gpt-4.1"></option>
+          <option value="gpt-5-mini"></option>
+          <option value="gpt-5"></option>
+        </datalist>
+        <div class="test-row">
+          <button type="button" class="ghost-btn" id="btnTestGpt">연결 테스트</button>
+          <span class="test-result" id="testGptResult"></span>
+        </div>
+      </fieldset>
+
+      <p class="modal-tip">
+        💡 키가 없어도 작업실·메모·비서현황은 그대로 쓸 수 있어요. 키를 넣으면 회의실에서 대화가 시작돼요.
+      </p>
+
+      <div class="modal-actions">
+        <button type="button" class="ghost-btn" id="btnCancelSettings">닫기</button>
+        <button type="button" class="primary-btn" id="btnSaveSettings">저장</button>
+      </div>
+      <button type="button" class="danger-link" id="btnResetData">모든 데이터 지우기 (대화·메모·작업·키)</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
